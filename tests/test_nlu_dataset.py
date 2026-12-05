@@ -11,6 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+if not (ROOT / "benchmarks" / "run_nlu.py").exists():  # benchmarks/ is kept out of git
+    pytest.skip("benchmarks/ not present", allow_module_level=True)
 sys.path.insert(0, str(ROOT / "benchmarks"))
 
 import run_nlu  # noqa: E402

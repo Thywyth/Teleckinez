@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+if not (ROOT / "scripts" / "record_dataset.py").exists():  # kept out of git
+    pytest.skip("scripts/record_dataset.py not present", allow_module_level=True)
 spec = importlib.util.spec_from_file_location("record_dataset", ROOT / "scripts/record_dataset.py")
 rd = importlib.util.module_from_spec(spec)
 sys.modules["record_dataset"] = rd

@@ -9,10 +9,18 @@ models/
 build/
 *.db
 *.db-journal
-benchmarks/datasets/voice/**/*.wav
-benchmarks/datasets/voice_synth/**/*.wav
-benchmarks/datasets/noise/
 .vscode/
 .idea/
 data/
 .claude/settings.local.json
+
+# only the application's own code is in git; docs, report, experiments and
+# presentation stay local
+CLAUDE.md
+docs/
+benchmarks/
+presentation/
+scripts/build_report.py
+scripts/render_diagrams.py
+scripts/finalize_live.py
+scripts/record_dataset.py
