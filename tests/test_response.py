@@ -3,6 +3,7 @@ import pytest
 from teleckinez.core.events import EventBus
 from teleckinez.core.models import Availability
 from teleckinez.core.models import CommandStatus as S
+from teleckinez.core.text import accusative_uk
 from teleckinez.devices.twin import TwinStore
 from teleckinez.dispatch.response import (
     ResponseComposer,
@@ -151,6 +152,40 @@ def test_progress_follows_the_direction_of_travel(rc) -> None:
     rc.twins_.on_message(StateReport("curtains.bedroom", {"position": 0}, None, 2))
     assert rc.progress(partly, "uk") == "Відкриваю штори у спальні…"
     assert rc.progress(partly, "en") == "Opening the bedroom curtains…"
+
+
+@pytest.mark.parametrize(
+    ("title", "acc"),
+    [
+        ("Кавоварка", "Кавоварку"),
+        ("Витяжка на кухні", "Витяжку на кухні"),
+        ("Настільна лампа у спальні", "Настільну лампу у спальні"),
+        ("Розумна колонка", "Розумну колонку"),
+        ("Синя лампа", "Синю лампу"),
+        ("Світло на кухні", "Світло на кухні"),
+        ("Штори у вітальні", "Штори у вітальні"),
+        ("Замок вхідних дверей", "Замок вхідних дверей"),
+        ("Опалення", "Опалення"),
+        ("Світло на подвір'я", "Світло на подвір'я"),
+    ],
+)
+def test_accusative_uk(title: str, acc: str) -> None:
+    assert accusative_uk(title) == acc
+
+
+def test_feminine_titles_take_the_accusative(rc) -> None:
+    """«Кавоварку увімкнено», not «Кавоварка увімкнено»."""
+    on = rec("socket.kitchen_coffee", "turn_on", {"on": True}, S.COMPLETED)
+    off = rec("fan.kitchen_hood", "turn_off", {"on": False}, S.COMPLETED, already=True)
+    assert rc.command_result([on], "uk") == "Кавоварку увімкнено."
+    assert rc.command_result([off], "uk") == "Витяжку на кухні вже вимкнено."
+    assert rc.command_result([on], "en") == "Coffee maker is on."
+    timeout = rec("socket.kitchen_coffee", "turn_on", {"on": True}, S.TIMEOUT_ACK)
+    assert rc.command_result([timeout], "uk") == "Кавоварка не відповідає."  # subject: nominative
+    rc.twins_.on_message(StateReport("socket.kitchen_coffee", {"on": True}, None, 1))
+    coffee = rc.registry.get("socket.kitchen_coffee")
+    assert rc.state_answer([coffee], "on", "uk") == "Так, кавоварку увімкнено."
+    assert rc.state_answer([coffee], "on", "uk", listing=True) == "Увімкнено: кавоварка."
 
 
 def test_already_with_an_attribute_reads_naturally(rc) -> None:

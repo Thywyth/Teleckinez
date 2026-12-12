@@ -19,7 +19,7 @@ from teleckinez.core.events import (
 )
 from teleckinez.core.models import Availability
 from teleckinez.devices.registry import DeviceRegistry
-from teleckinez.dispatch.response import ResponseComposer, lower_first
+from teleckinez.dispatch.response import ResponseComposer, is_state_phrase, lower_first
 
 A = Availability
 
@@ -89,6 +89,8 @@ class Notifier:
                 for k, v in (changed or {}).items()
                 if (p := self.composer.attr_phrase(k, v, lang))
             )
+            if lang == "uk" and is_state_phrase(what, lang):  # "кавоварку увімкнено"
+                title = device.title_acc(lang)
             text = self.composer.t(lang, "notify_drift", title=lower_first(title), what=what)
         else:
             be = "are" if device.is_plural(lang) else "is"

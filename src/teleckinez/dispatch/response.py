@@ -1,9 +1,10 @@
 """ResponseComposer: what the assistant says (dispatcher.md §6), uk/en templates.
 
 Ukrainian phrasing uses impersonal past participles ("Світло на кухні
-увімкнено", "Штори відкрито"), which need no gender agreement with the
-device title; verbs that do agree with the subject use the `plural` flag
-from devices.yaml ("штори не відповідають"). All wording lives in TEXTS.
+увімкнено", "Штори відкрито"), which need no gender agreement but take the
+title in the accusative ("Кавоварку увімкнено", Device.title_acc); verbs
+that agree with the subject use the `plural` flag from devices.yaml
+("штори не відповідають"). All wording lives in TEXTS.
 """
 
 import time
@@ -354,7 +355,7 @@ class ResponseComposer:
             elif kind not in ("open", "close", "start"):
                 kind = "open" if pos >= 50 else "close"
         verbs = PROGRESS_VERBS[lang]
-        title = lower_first(self.registry.get(record.device_id).title(lang))
+        title = lower_first(self.registry.get(record.device_id).title_acc(lang))
         return self.t(lang, "progress", verb=verbs.get(kind, verbs["*"]), title=title)
 
     def _single(self, r: CommandRecord, lang: str) -> str:
@@ -368,6 +369,8 @@ class ResponseComposer:
         if r.status is S.COMPLETED:
             what = self._describe_desired(r.desired, lang)
             state = is_state_phrase(what, lang)
+            if state:  # impersonal "Кавоварку увімкнено" takes the accusative
+                kw["title"] = device.title_acc(lang)
             if r.already:
                 return self.t(lang, "already" if state else "already_attr", what=what, **kw)
             key = "completed" if state else "completed_attr"
@@ -492,7 +495,7 @@ class ResponseComposer:
                 return (
                     f"The {lower_first(title)} {'are' if device.is_plural(lang) else 'is'} {rest}"
                 )
-            return f"{title} {rest}"
+            return f"{device.title_acc(lang)} {rest}"
         return text
 
     @staticmethod

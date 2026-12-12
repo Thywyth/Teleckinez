@@ -192,6 +192,7 @@ class DeviceConfig(_Model):
     address: str | None = None  # Tasmota %topic% / Z2M friendly_name; default: id with "_"
     critical: bool = False
     title: LocalizedText = LocalizedText()
+    title_acc: LocalizedText = LocalizedText()  # uk accusative if the rule misses
     plural: bool = False
     heartbeat_s: float | None = None
     sim: dict[str, Any] = {}  # simulator-only overrides (initial state, speed, ...)

@@ -4,7 +4,7 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 from teleckinez.core.config import DeviceConfig, DevicesConfig, RoomConfig
-from teleckinez.core.text import normalize_name
+from teleckinez.core.text import accusative_uk, normalize_name
 from teleckinez.devices.types import DEVICE_TYPES, DeviceType
 
 
@@ -49,6 +49,12 @@ class Device:
         names = self.config.names.get(lang) or self.config.names.all()
         loc = self.room_config.loc.get(lang) or ""
         return f"{names[0].capitalize()} {loc}".strip()
+
+    def title_acc(self, lang: str = "uk") -> str:
+        """Title in the accusative: "Кавоварку" for "Кавоварку увімкнено" / "Запускаю кавоварку"."""
+        if lang != "uk":
+            return self.title(lang)
+        return self.config.title_acc.get(lang) or accusative_uk(self.title(lang))
 
 
 class UnknownDeviceType(ValueError):
