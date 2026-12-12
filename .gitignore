@@ -24,3 +24,6 @@ scripts/build_report.py
 scripts/render_diagrams.py
 scripts/finalize_live.py
 scripts/record_dataset.py
+
+# Mosquitto password file (README: connecting real devices)
+config/mosquitto/passwd
